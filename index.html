@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedrotec</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #050814;
+    color: #fff;
+}
+
+/* topo estilo empresa */
+header {
+    background: #020617;
+    padding: 18px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #00eaff33;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #00eaff;
+    text-shadow: 0 0 10px #00eaff;
+}
+
+.btn {
+    background: #00eaff;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn:hover {
+    background: white;
+}
+
+/* landing */
+.hero {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.hero h1 {
+    font-size: 50px;
+    color: #00eaff;
+    text-shadow: 0 0 20px #00eaff;
+}
+
+.hero p {
+    color: #aaa;
+    max-width: 600px;
+    margin: auto;
+}
+
+/* login modal */
+.modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.box {
+    background: #0b1220;
+    padding: 25px;
+    border: 1px solid #00eaff55;
+    width: 300px;
+    text-align: center;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 8px;
+    background: #050814;
+    border: 1px solid #00eaff33;
+    color: #00eaff;
+}
+
+/* dashboard */
+.dashboard {
+    display: none;
+    padding: 20px;
+}
+
+.card {
+    background: #0b1220;
+    padding: 20px;
+    border: 1px solid #00eaff22;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Pedrotec</div>
+    <div>
+        <button class="btn" onclick="openLogin()">Entrar</button>
+        <button class="btn" onclick="logout()">Sair</button>
+    </div>
+</header>
+
+<!-- LANDING PAGE -->
+<div id="landing" class="hero">
+    <h1>Pedrotec</h1>
+    <p>Uma plataforma em desenvolvimento focada em tecnologia, inovação e sistemas inteligentes.</p>
+    <br>
+    <button class="btn" onclick="openLogin()">Acessar sistema</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="dashboard">
+    <h2 style="color:#00eaff">Dashboard Pedrotec</h2>
+
+    <div class="card">
+        <h3>Estado do sistema</h3>
+        <p>🟡 Em desenvolvimento</p>
+    </div>
+
+    <div class="card">
+        <h3>Usuário logado</h3>
+        <p id="userText"></p>
+    </div>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="modal">
+    <div class="box">
+
+        <h2 style="color:#00eaff">Login</h2>
+
+        <input type="text" id="user" placeholder="Nome">
+        <input type="password" id="pass" placeholder="Senha">
+
+        <button class="btn" onclick="login()">Entrar</button>
+        <button class="btn" onclick="register()">Criar conta</button>
+
+        <p style="color:#aaa;font-size:12px">Sistema Pedrotec</p>
+    </div>
+</div>
+
+<script>
+
+// abre modal login
+function openLogin() {
+    document.getElementById("modal").style.display = "flex";
+}
+
+// fecha modal se clicar fora (opcional simples)
+window.onclick = function(e) {
+    if (e.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+// cadastro
+function register() {
+    let u = user.value;
+    let p = pass.value;
+
+    if (!u || !p) {
+        alert("Preencha tudo!");
+        return;
+    }
+
+    let data = JSON.parse(localStorage.getItem("users") || "{}");
+
+    if (data[u]) {
+        alert("Usuário já existe!");
+        return;
+    }
+
+    data[u] = p;
+    localStorage.setItem("users", JSON.stringify(data));
+
+    alert("Conta criada!");
+}
+
+// login
+function login() {
+    let u = user.value;
+    let p = pass.value;
+
+    let data = JSON.parse(localStorage.getItem("users") || "{}");
+
+    if (data[u] && data[u] === p) {
+        localStorage.setItem("logged", u);
+
+        showDashboard(u);
+    } else {
+        alert("Login inválido!");
+    }
+}
+
+// mostra painel
+function showDashboard(username) {
+    modal.style.display = "none";
+    landing.style.display = "none";
+    dashboard.style.display = "block";
+
+    userText.innerText = username;
+}
+
+// logout
+function logout() {
+    localStorage.removeItem("logged");
+    location.reload();
+}
+
+// auto login
+window.onload = function() {
+    let u = localStorage.getItem("logged");
+
+    if (u) {
+        showDashboard(u);
+    }
+}
+</script>
+
+</body>
+</html>
